@@ -9,7 +9,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBar: StatusBarController?
     private let switcher = SpaceSwitcher()
     private let indicator = SpaceIndicator()
-    private let videoMenuBar = VideoMenuBar()
     private let brightness = BrightnessController()
     private let brightnessHUD = BrightnessHUD()
     private let dockAutoHide = DockAutoHide()
@@ -70,7 +69,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let statusBar = StatusBarController()
         statusBar.onSettingsChanged = { [weak self] in
             is_ds_set_intercept(Settings.shared.enabled)
-            self?.videoMenuBar.update(self?.switcher.snapshot(usePrediction: false))
             self?.dockAutoHide.update()
             self?.windowLayouts.update()
         }
@@ -96,7 +94,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         installSignalHandlers()
         startInterception()
-        videoMenuBar.update(switcher.snapshot(usePrediction: false))
         dockAutoHide.update()
         windowLayouts.update()
     }
@@ -105,10 +102,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         statusBar?.openSettings()
         return false
-    }
-
-    func applicationWillTerminate(_ notification: Notification) {
-        videoMenuBar.restore()
     }
 
     // MARK: Follow the activated app
@@ -275,7 +268,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let landed = switcher.snapshot(usePrediction: false) else { return }
         log.info("active space changed to \(landed.current + 1) of \(landed.count)")
         switcher.spaceDidChange(landed)
-        videoMenuBar.update(landed)
         dockClicks.spaceDidChange(to: landed.current)
         windowLayouts.spaceDidChange()
         if let held = heldRelease, held.target == landed.current {
@@ -434,17 +426,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
             source.setEventHandler { [weak self] in self?.switcher.perform(step) }
-            source.resume()
-            signalSources.append(source)
-        }
-        // `kill`/`pkill` skip applicationWillTerminate; put the menu bar setting back first.
-        for sig in [SIGTERM, SIGINT] {
-            signal(sig, SIG_IGN)
-            let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
-            source.setEventHandler { [weak self] in
-                self?.videoMenuBar.restore()
-                exit(0)
-            }
             source.resume()
             signalSources.append(source)
         }

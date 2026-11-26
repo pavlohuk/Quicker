@@ -61,6 +61,9 @@ static const uint16_t kGestureFlavorDockPrimary = 3;
 // Near-zero progress (smallest non-zero 16.16 value) leaves nothing to animate; the fling
 // velocity on the ended phase is what commits the switch.
 static const double kTinyProgress = 0.000016;
+// On macOS 27 the changed and ended phases carry the full travel: a swipe that commits with no
+// travel can land on a Space whose surfaces were never built, leaving the menu bar undrawn.
+static const double kFullProgress = 1.0;
 static const double kFlingVelocityModern = 9999.0;   // payload is 16.16 fixed point (max ~32767)
 static const double kFlingVelocityLegacy = 2000.0;
 
@@ -249,7 +252,8 @@ static bool post_phase(int phase, int direction) {
     CGEventSetIntegerValueField(ev, kFieldGestureHIDType, kHIDDockSwipe);
     CGEventSetIntegerValueField(ev, kFieldGesturePhase, phase);
     CGEventSetIntegerValueField(ev, kFieldSwipeMotion, kMotionHorizontal);
-    CGEventSetDoubleValueField(ev, kFieldSwipeProgress, sign * kTinyProgress);
+    const double progress = requires_augmentation() && phase != kPhaseBegan ? kFullProgress : kTinyProgress;
+    CGEventSetDoubleValueField(ev, kFieldSwipeProgress, sign * progress);
 
     if (!requires_augmentation()) {
         CGEventSetDoubleValueField(ev, kFieldSwipeVelocityX, sign * kFlingVelocityLegacy);
@@ -371,8 +375,8 @@ static bool tracking(void) {
 /// On macOS 27 they come back with source pid 0, like the trackpad's own events, so a count of
 /// expected events is not enough: real events of the swipe still in progress arrive first, use up
 /// the count and slip through to the Dock, which then animates. Instead each event is recognised
-/// by its marker, its pid, or what it carries: the tiny progress of a Dock swipe event, or the
-/// empty body of a companion gesture event.
+/// by its marker, its pid, or what it carries: the tiny or exactly full progress of a Dock swipe
+/// event, or the empty body of a companion gesture event.
 static bool is_own_event(CGEventRef event, int64_t event_type) {
     if (CGEventGetIntegerValueField(event, kCGEventSourceUserData) == kSwipeMarker) return true;
     if (CGEventGetIntegerValueField(event, kCGEventSourceUnixProcessID) == (int64_t)getpid()) return true;
@@ -381,9 +385,9 @@ static bool is_own_event(CGEventRef event, int64_t event_type) {
         return false;
     }
     if (event_type == kEventDockControl) {
-        // kTinyProgress, either as posted or after a round trip through 16.16 fixed point.
+        // kTinyProgress or kFullProgress, as posted or after a round trip through 16.16 fixed point.
         double progress = fabs(CGEventGetDoubleValueField(event, kFieldSwipeProgress));
-        return progress > 1.4e-5 && progress < 1.8e-5;
+        return (progress > 1.4e-5 && progress < 1.8e-5) || fabs(progress - kFullProgress) < 2e-5;
     }
     return g_companions_pending > 0 && CGEventGetIntegerValueField(event, kFieldGestureHIDType) == 0;
 }

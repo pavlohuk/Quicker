@@ -7,7 +7,6 @@ A macOS menu bar app that makes switching between Spaces **instant, without the 
 - **Following apps.** ⌘Tab or a Dock click on an app whose windows are on another Space jumps there instantly.
 - **Indicator.** After every switch, a small overlay at the top of the screen names the Space you landed on.
 - **Window layout per display.** Window positions and sizes are remembered separately for the MacBook screen and for an external monitor, and come back when you connect or disconnect it.
-- **Full-screen video.** If you keep the menu bar visible in full-screen apps, it is hidden while a video plays in full screen.
 
 No SIP changes and no Dock patching are needed. The app is available in English and Ukrainian and follows the system language.
 
@@ -101,15 +100,6 @@ After every Space change, an overlay appears for about a second at the top centr
 - It never takes focus or intercepts clicks, and it is visible over full-screen apps.
 - Its position can be the top centre or any corner, and it can be turned off in the settings.
 
-### Menu bar over full-screen video
-
-With "Automatically hide and show the menu bar" set to **Never**, the menu bar stays on screen in full-screen apps, including over a video. Quicker hides it on a full-screen Space once the app that owns the Space keeps the display awake, which is what a player does while a video plays. Tested with YouTube in Arc; other Chromium browsers and video players behave the same way, while Safari may keep the display awake from a helper process and then not be recognised.
-
-- Pausing does not bring the menu bar back. It returns when you leave the Space; leaving a browser's full-screen video closes its Space.
-- Quicker switches the system option to "In Full Screen Only" for that time, exactly as System Settings does, and switches it back afterwards, when Quicker quits, and on the next launch after a crash.
-- If the option is already set to hide the menu bar in full screen, Quicker leaves it alone.
-- A video playing inside a normal full-screen window, not in the player's own full screen, hides the menu bar as well.
-
 ### Window layout per display
 
 Quicker remembers the position and size of every window on every desktop, separately for each set of connected displays: the MacBook screen alone, an external monitor, the two together. When a display is connected or disconnected, macOS squeezes and shifts the windows to fit. Once the displays settle, Quicker gives each window the frame it last had with that set of displays, so the layout you arranged for the monitor comes back on the monitor, and the one for the MacBook screen on the MacBook.
@@ -134,7 +124,7 @@ The settings window has a sidebar with four sections:
 
 - **General.** Whether Accessibility is granted and the system swipe between desktops is on, with a button to fix either, Launch at Login (uses `SMAppService`), and the version.
 - **Spaces.** Everything about switching: the master switch, the trackpad swipe (direction, longer swipe skips more Spaces), the hotkeys and their modifier, following the activated app (⌘Tab, Dock), and the Space indicator.
-- **Displays.** Brightness keys for the display under the pointer, hiding the menu bar over full-screen video, keeping an auto-hiding Dock shown while an external display is connected, and remembering the window layout for each display.
+- **Displays.** Brightness keys for the display under the pointer, keeping an auto-hiding Dock shown while an external display is connected, and remembering the window layout for each display.
 - **Mouse.** Smooth scrolling for mouse wheels, its smoothness, and an optional trackpad-like bounce at the edges.
 
 Settings are stored in the `com.pavlohuk.Quicker` defaults domain.

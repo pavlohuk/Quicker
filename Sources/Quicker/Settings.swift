@@ -49,7 +49,6 @@ final class Settings {
         static let indicatorEnabled = "indicatorEnabled"
         static let indicatorCorner = "indicatorCorner"
         static let followActivatedApp = "followActivatedApp"
-        static let hideMenuBarForVideo = "hideMenuBarForVideo"
         static let longSwipeSkipsMore = "longSwipeSkipsMore"
         static let brightnessKeys = "brightnessKeys"
         static let dockShownOnExternalDisplay = "dockShownOnExternalDisplay"
@@ -73,7 +72,6 @@ final class Settings {
             Key.indicatorEnabled: true,
             Key.indicatorCorner: IndicatorCorner.topCenter.rawValue,
             Key.followActivatedApp: true,
-            Key.hideMenuBarForVideo: true,
             Key.longSwipeSkipsMore: true,
             Key.brightnessKeys: true,
             Key.dockShownOnExternalDisplay: true,
@@ -137,13 +135,6 @@ final class Settings {
     var followActivatedApp: Bool {
         get { defaults.bool(forKey: Key.followActivatedApp) }
         set { defaults.set(newValue, forKey: Key.followActivatedApp) }
-    }
-
-    /// Hides the menu bar on a full-screen Space while a video plays there, when the system
-    /// option keeps it visible in full screen otherwise.
-    var hideMenuBarForVideo: Bool {
-        get { defaults.bool(forKey: Key.hideMenuBarForVideo) }
-        set { defaults.set(newValue, forKey: Key.hideMenuBarForVideo) }
     }
 
     /// The brightness keys change the display under the cursor, external ones too, and show

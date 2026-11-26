@@ -288,13 +288,6 @@ private struct DisplaysPane: View {
                 Text(L("settings.footer.brightness")).foregroundStyle(.secondary)
             }
             Section {
-                Toggle(L("menu.video.hideMenuBar"), isOn: model.binding(\.hideMenuBarForVideo))
-            } header: {
-                Text(L("menu.video"))
-            } footer: {
-                Text(L("settings.footer.video")).foregroundStyle(.secondary)
-            }
-            Section {
                 Toggle(L("menu.dock.external"), isOn: model.binding(\.dockShownOnExternalDisplay))
             } header: {
                 Text(L("menu.dock"))
